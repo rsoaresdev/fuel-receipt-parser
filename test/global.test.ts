@@ -85,6 +85,10 @@ describe("supported currencies and numbers", () => {
 		["R$", "BRL"],
 		["HK$", "HKD"],
 		["S$", "SGD"],
+		["$U", "UYU"],
+		["RD$", "DOP"],
+		["B$", "BND"],
+		["MOP$", "MOP"],
 	])(
 		"keeps the explicit symbol %s ahead of a bare dollar",
 		(symbol, currency) => {
@@ -116,6 +120,10 @@ describe("supported currencies and numbers", () => {
 		["CO", "COP"],
 		["CL", "CLP"],
 		["TW", "TWD"],
+		["UY", "UYU"],
+		["DO", "DOP"],
+		["BN", "BND"],
+		["MO", "MOP"],
 	])("resolves dollars for %s", (country, currency) => {
 		expect(receiptCurrency("Total $36", { country })).toBe(currency);
 	});
@@ -133,6 +141,28 @@ describe("supported currencies and numbers", () => {
 	])("resolves kr. for %s", (country, currency) =>
 		expect(receiptCurrency("Total 300 kr.", { country })).toBe(currency),
 	);
+	it.each([
+		["Total ₲ 150.000", "PYG"],
+		["Total Gs. 150.000", "PYG"],
+		["Total ₡ 25.000", "CRC"],
+		["Total Bs 300,00", "BOB"],
+		["Total Bs. 300,00", "BOB"],
+		["Итого 3 500 ₽", "RUB"],
+		["Итого 3 500 руб.", "RUB"],
+	])("reads %s as %s", (text, currency) => {
+		expect(receiptCurrency(text)).toBe(currency);
+	});
+	it("reads BOB and MOP only as printed codes, not as words", () => {
+		expect(receiptCurrency("Total 36 BOB")).toBe("BOB");
+		expect(receiptCurrency("Total 36 MOP")).toBe("MOP");
+		expect(receiptCurrency("Bob's Garage")).toBeNull();
+		expect(receiptCurrency("Mop 5,00")).toBeNull();
+	});
+	it("takes neither a bare Q nor a bare L for a currency", () => {
+		expect(receiptCurrency("Q8 Total 36")).toBeNull();
+		expect(receiptCurrency("Total Q 350.00", { country: "GT" })).toBeNull();
+		expect(receiptCurrency("36 L", { country: "HN" })).toBeNull();
+	});
 	it("does not guess an ambiguous or conflicting currency", () => {
 		expect(receiptCurrency("Total $36")).toBeNull();
 		expect(receiptCurrency("Total 36 USD 30 EUR")).toBeNull();
