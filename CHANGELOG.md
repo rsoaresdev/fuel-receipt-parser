@@ -2,6 +2,16 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Ten more currencies: the Uruguayan peso (`UYU`, `$U` or a bare `$` in Uruguay), the boliviano (`BOB`, `Bs`), the guaraní (`PYG`, `₲`, `Gs.`), the Dominican peso (`DOP`, `RD$`), the Costa Rican colón (`CRC`, `₡`), the quetzal (`GTQ`), the lempira (`HNL`), the rouble (`RUB`, `₽`, `руб.`), the Brunei dollar (`BND`, `B$`) and the pataca (`MOP`, `MOP$`). `country` resolves a bare `$` to the local peso or dollar in `UY`, `DO`, `BN` and `MO`.
+
+### Changed
+
+- `BOB` and `MOP` are read only in capitals, as a till prints an ISO code, so `Bob's Garage` or a car wash `mop` is not a currency. A bare `Q` (as in `Q8`) and a bare `L` stay unread as quetzales and lempiras, like the Moldovan leu.
+
 ## [1.2.0] - 2026-11-27
 
 ### Added

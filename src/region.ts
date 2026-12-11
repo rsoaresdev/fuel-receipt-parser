@@ -45,16 +45,26 @@ const COUNTRY_CURRENCIES: Record<string, string> = Object.fromEntries(
 		TRY: "TR",
 		UAH: "UA",
 		MDL: "MD",
+		RUB: "RU",
 		ARS: "AR",
 		COP: "CO",
 		CLP: "CL",
 		PEN: "PE",
+		UYU: "UY",
+		BOB: "BO",
+		PYG: "PY",
+		DOP: "DO",
+		CRC: "CR",
+		GTQ: "GT",
+		HNL: "HN",
 		JPY: "JP",
 		CNY: "CN",
 		KRW: "KR",
 		INR: "IN",
 		SGD: "SG",
+		BND: "BN",
 		HKD: "HK",
+		MOP: "MO",
 		MYR: "MY",
 		THB: "TH",
 		IDR: "ID",
@@ -105,9 +115,15 @@ export function receiptRecognitionLanguage(
 	);
 }
 
+/**
+ * Codes that are also everyday words (`Bob's Garage`, a car wash `mop`), read
+ * only in capitals, the way a till prints an ISO code.
+ */
+const WORD_CODES = new Set(["BOB", "MOP"]);
+
 const CURRENCY_CODES = CURRENCIES.map(({ code }) => ({
 	code,
-	pattern: new RegExp(`\\b${code}\\b`, "i"),
+	pattern: new RegExp(`\\b${code}\\b`, WORD_CODES.has(code) ? "" : "i"),
 }));
 
 /** Derive shared symbols once from the catalogue, retaining ambiguous candidates. */
@@ -120,8 +136,10 @@ const CURRENCY_SYMBOLS = (() => {
 		aliases.set(key, candidates);
 	};
 	for (const { code, symbol } of CURRENCIES) {
-		// A bare L on a fuel receipt is volume evidence, not Moldovan currency.
-		if (symbol !== "L") add(symbol, code);
+		// A bare L on a fuel receipt is volume evidence, not Moldovan or
+		// Honduran currency, and a bare Q is a brand (Q8) as often as quetzales;
+		// the country still settles both when the receipt prints no code.
+		if (symbol !== "L" && symbol !== "Q") add(symbol, code);
 		if (symbol.endsWith("$") && code !== "BRL") add("$", code);
 		if (symbol === "kr" || symbol === "kr.") {
 			add("kr", code);
@@ -132,6 +150,13 @@ const CURRENCY_SYMBOLS = (() => {
 	add("US$", "USD");
 	add("C$", "CAD");
 	add("lei", "MDL");
+	// Uruguay prints a bare $ as often as $U.
+	add("$", "UYU");
+	add("bs.", "BOB");
+	add("gs", "PYG");
+	add("gs.", "PYG");
+	add("руб", "RUB");
+	add("руб.", "RUB");
 	// The local words a till prints where a catalogue would print a symbol.
 	add("rs", "INR");
 	add("rs.", "INR");
